@@ -112,7 +112,8 @@ namespace Landis.Library.Climate
                 MonthlySpecificHumidity = Climate.MonthCalendar.Select(x => records.GetRange(x.Item1, x.Item2).Average(y => y.SpecificHumidity)).ToList();
                 MonthlyDewPoint = Climate.MonthCalendar.Select(x => records.GetRange(x.Item1, x.Item2).Average(y => y.DewPoint)).ToList();
 
-                MonthlyPET = Climate.MonthCalendar.Select(x => records.GetRange(x.Item1, x.Item2).Average(y => y.PET)).ToList();
+                //MonthlyPET = Climate.MonthCalendar.Select(x => records.GetRange(x.Item1, x.Item2).Average(y => y.PET)).ToList();
+                MonthlyPET = Climate.MonthCalendar.Select(x => records.GetRange(x.Item1, x.Item2).Sum(y => y.PET)).ToList();
                 MonthlyPAR = Climate.MonthCalendar.Select(x => records.GetRange(x.Item1, x.Item2).Average(y => y.PAR)).ToList();
                 MonthlyOzone = Climate.MonthCalendar.Select(x => records.GetRange(x.Item1, x.Item2).Average(y => y.Ozone)).ToList();
                 MonthlyShortWaveRadiation = Climate.MonthCalendar.Select(x => records.GetRange(x.Item1, x.Item2).Average(y => y.ShortWaveRadiation)).ToList();
