@@ -19,6 +19,15 @@ namespace Landis.Library.Climate
             MonthlyDayLightHours = monthlyDayLightHours;
             MonthlyNightTimeHours = monthlyNightTimeHours;
 
+            // if PET is missing from the climate file and the Penman-Monteith option is chosen, estimate PET for each climate record.
+            //  For the Daily option, PET is calculated for each day and summed below into MonthlyPET.
+            //  For the Monthly option, PET is calculated for the middle day of each month and multiplied by the number of days in the month. Monthly values are then copied into MonthlyPET below.
+            if (records.Any(x => double.IsNaN(x.PET)) && string.Equals(Climate.ConfigParameters?.PETMethod, "PenmanMonteith", StringComparison.OrdinalIgnoreCase))
+            {
+                var pressure = Climate.ConfigParameters.AtmPressure > 0 ? Climate.ConfigParameters.AtmPressure : 101.3;
+                Evapotranspiration.CalculatePotentialEvapotranspirationPenmanMonteith(records, climateTimeStep, latitude, pressure);
+            }
+
             if (climateTimeStep == TimeSeriesTimeStep.Monthly)
             {
                 // TimeSeriesTimeStep.Monthly
@@ -125,10 +134,10 @@ namespace Landis.Library.Climate
                 MonthlyFireWeatherIndex = Climate.MonthCalendar.Select(x => DailyFireWeatherIndex.GetRange(x.Item1, x.Item2).Average()).ToList();
             }
 
-            // if monthly PET is missing, calculate using Thornwaite equation
-            if (double.IsNaN(MonthlyPET[0]))
+            // if monthly PET is missing, i.e. was not an input and was not calculated using the Penman-Monteith option, then calculate PET using the Thornwaite equation
+            if (MonthlyPET.Any(x => double.IsNaN(x)))
             {
-                MonthlyPET = CalculatePotentialEvapotranspirationThornwaite(MonthlyTemp, monthlyDayLightHours);
+                MonthlyPET = Evapotranspiration.CalculatePotentialEvapotranspirationThornwaite(MonthlyTemp, monthlyDayLightHours);
             }
 
             MonthlyVPD = CalculateVaporPressureDeficit(MonthlyTemp, MonthlyMinTemp);
@@ -438,26 +447,6 @@ namespace Landis.Library.Climate
         #endregion
 
         #region private methods
-
-        private static List<double> CalculatePotentialEvapotranspirationThornwaite(List<double> monthlyTemp, List<double> monthlyDayLightHours)
-        {
-            // Calculate potential evapotranspiration using the Thornwaite method.
-            
-            // Calculate Heat index first because it depends on monthly mean temps throughout the entire year at a given location
-            var heatIndex = monthlyTemp.Sum(x => Math.Pow(Math.Max(0.0, x) / 5.0, 1.514));
-            var alpha = 0.000000675 * Math.Pow(heatIndex, 3.0) - 0.0000771 * Math.Pow(heatIndex, 2.0) + 0.01792 * heatIndex + 0.49239;
-
-            // calculate PET for each month using the heat index from above
-            var monthlyPET = new List<double>();
-            for (var month = 0; month < 12; ++month)
-            {
-                // alpha term in Thornwaite equation depends solely on the heat index
-                var pet = 16.0 * (monthlyDayLightHours[month] / 12.0) * (Climate.DaysInMonth[month] / 30.0) * Math.Pow(10.0 * Math.Max(0.0, monthlyTemp[month]) / heatIndex, alpha) / 10.0;  // equation by Thornwaite divided by 10 to get cm
-                monthlyPET.Add(pet);
-            }
-
-            return monthlyPET;
-        }
 
         private static List<double> CalculateVaporPressureDeficit(List<double> monthlyTemp, List<double> monthlyMinTemp)
         {

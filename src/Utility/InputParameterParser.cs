@@ -122,6 +122,12 @@ namespace Landis.Library.Climate
             if (ReadOptionalVar(atmPressure))
                 parameters.AtmPressure = atmPressure.Value;
 
+            // How PET is calculated when the climate file has none: Thornthwaite (temperature only; the default) or
+            // FAO-56 Penman-Monteith grass reference ET, which uses radiation, humidity and wind when the file has them.
+            InputVar<string> petMethod = new InputVar<string>("PETMethod");
+            if (ReadOptionalVar(petMethod))
+                parameters.PETMethod = petMethod.Value;
+
             return parameters; 
         }         
     }

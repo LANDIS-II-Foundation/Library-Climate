@@ -1,6 +1,7 @@
 //  Authors:  Amin Almassian, Robert M. Scheller, John McNabb, Melissa Lucash
 
 using Landis.Utilities;
+using System;
 
 namespace Landis.Library.Climate
 {
@@ -27,7 +28,7 @@ namespace Landis.Library.Climate
         private int springStart;
         private int winterStart;
         private int atmPressure;
-
+        private string petMethod = "Thornthwaite";
 
         //---------------------------------------------------------------------
         public string ClimateConfigFile
@@ -207,6 +208,20 @@ namespace Landis.Library.Climate
                 if (value < 30 || value > 120 || value < AtmPressure)
                     throw new InputValueException(value.ToString(), "\"{0}\" must be a valid atmospheric pressure between 30 and 120 kPa.", value);
                 atmPressure = value;
+            }
+        }
+
+        public string PETMethod
+        {
+            get
+            {
+                return petMethod;
+            }
+            set
+            {
+                if (!string.Equals(value, "Thornwaite", StringComparison.OrdinalIgnoreCase) && !string.Equals(value, "PenmanMonteith", StringComparison.OrdinalIgnoreCase))
+                    throw new InputValueException(value, "\"{0}\" is not a PET method. Use Thornwaite or PenmanMonteith.", value);
+                petMethod = value;
             }
         }
     }

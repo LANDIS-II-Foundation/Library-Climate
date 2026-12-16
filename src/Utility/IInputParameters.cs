@@ -20,6 +20,6 @@ namespace Landis.Library.Climate
         int SpringStart { get; set; }
         int WinterStart { get; set; }
         int AtmPressure { get; set; }
-
+        string PETMethod { get; set; }
     }
 }
